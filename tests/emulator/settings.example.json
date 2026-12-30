@@ -1,0 +1,8 @@
+{
+  "emulator": "C:/xemu/xemu.exe",
+  "qemuImg": "C:/xemu/qemu-img.exe",
+  "bootRom": "C:/xemu/mcpx_1.0.bin",
+  "bios": "C:/xemu/bios.bin",
+  "hardDisk": "C:/xemu/xbox_hdd.qcow2",
+  "eeprom": "C:/xemu/eeprom.bin"
+}

@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{C2B4F0D7-52E1-4B0E-8F6E-91A3D5B7E264}</ProjectGuid>
+    <RootNamespace>DashboardTests</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)build\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)build\$(Configuration)\obj\</IntDir>
+    <TargetName>dashboard_tests</TargetName>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/source-charset:utf-8 /execution-charset:windows-1252 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\src\core;$(MSBuildThisFileDirectory)..\src\archive;$(MSBuildThisFileDirectory)..\third_party\miniz;$(MSBuildThisFileDirectory)..\third_party\dr_libs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CONSOLE;MINIZ_NO_STDIO;MINIZ_NO_TIME;MINIZ_NO_ARCHIVE_WRITING_APIS;MINIZ_NO_ZLIB_COMPATIBLE_NAMES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="archive_tests.cpp" />
+    <ClCompile Include="ata_data_tests.cpp" />
+    <ClCompile Include="http_tests.cpp" />
+    <ClCompile Include="screen_map_tests.cpp" />
+    <ClCompile Include="skipped_items_tests.cpp" />
+    <ClCompile Include="transfer_pace_tests.cpp" />
+    <ClCompile Include="leak_watch.cpp" />
+    <ClCompile Include="translation_tests.cpp" />
+    <ClCompile Include="remote_key_tests.cpp" />
+    <ClCompile Include="md5_tests.cpp" />
+    <ClCompile Include="udf_tests.cpp" />
+    <ClCompile Include="ftp_client_tests.cpp" />
+    <ClCompile Include="disc_settings_tests.cpp" />
+    <ClCompile Include="saver_settings_tests.cpp" />
+    <ClCompile Include="front_light_tests.cpp" />
+    <ClCompile Include="model_tests.cpp" />
+    <ClCompile Include="xip_archive_tests.cpp" />
+    <ClCompile Include="packed_textures_tests.cpp" />
+    <ClCompile Include="packed_bitmap_tests.cpp" />
+    <ClCompile Include="boost_list_tests.cpp" />
+    <ClCompile Include="ftp_discovery_tests.cpp" />
+    <ClCompile Include="fatx_names_tests.cpp" />
+    <ClCompile Include="idle_timer_tests.cpp" />
+    <ClCompile Include="menu_jump_tests.cpp" />
+    <ClCompile Include="temperature_tests.cpp" />
+    <ClCompile Include="launch_data_tests.cpp" />
+    <ClCompile Include="video_seek_tests.cpp" />
+    <ClCompile Include="sound_blip_tests.cpp" />
+    <ClCompile Include="room_tally_tests.cpp" />
+    <ClCompile Include="volume_tests.cpp" />
+    <ClCompile Include="clock_tests.cpp" />
+    <ClCompile Include="config_tests.cpp" />
+    <ClCompile Include="disc_tests.cpp" />
+    <ClCompile Include="eeprom_tests.cpp" />
+    <ClCompile Include="fatx_format_tests.cpp" />
+    <ClCompile Include="flac_tests.cpp" />
+    <ClCompile Include="music_tests.cpp" />
+    <ClCompile Include="ogg_tests.cpp" />
+    <ClCompile Include="console_model_tests.cpp" />
+    <ClCompile Include="console_settings_tests.cpp" />
+    <ClCompile Include="file_names_tests.cpp" />
+    <ClCompile Include="ftp_protocol_tests.cpp" />
+    <ClCompile Include="json_tests.cpp" />
+    <ClCompile Include="live_accounts_tests.cpp" />
+    <ClCompile Include="menu_entries_tests.cpp" />
+    <ClCompile Include="partition_table_tests.cpp" />
+    <ClCompile Include="path_tests.cpp" />
+    <ClCompile Include="picture_size_tests.cpp" />
+    <ClCompile Include="save_meta_tests.cpp" />
+    <ClCompile Include="soundtrack_db_tests.cpp" />
+    <ClCompile Include="text_document_tests.cpp" />
+    <ClCompile Include="text_tests.cpp" />
+    <ClCompile Include="video_file_tests.cpp" />
+    <ClCompile Include="xbe_header_tests.cpp" />
+    <ClCompile Include="..\src\archive\archive.cpp" />
+    <ClCompile Include="..\src\archive\huffman_table.cpp" />
+    <ClCompile Include="..\src\archive\ppmd_model.cpp" />
+    <ClCompile Include="..\src\archive\rar3_decoder.cpp" />
+    <ClCompile Include="..\src\archive\rar5_decoder.cpp" />
+    <ClCompile Include="..\src\archive\rar_archive.cpp" />
+    <ClCompile Include="..\src\archive\rar_decoder.cpp" />
+    <ClCompile Include="..\src\archive\rar_filters.cpp" />
+    <ClCompile Include="..\src\archive\rar_headers.cpp" />
+    <ClCompile Include="..\src\archive\rar_input.cpp" />
+    <ClCompile Include="..\src\archive\rar_parts.cpp" />
+    <ClCompile Include="..\src\archive\rar_window.cpp" />
+    <ClCompile Include="..\src\archive\zip_archive.cpp" />
+    <ClCompile Include="..\src\archive\zip_writer.cpp" />
+    <ClCompile Include="..\src\core\ata_data.cpp" />
+    <ClCompile Include="..\src\core\screen_map.cpp" />
+    <ClCompile Include="..\src\core\skipped_items.cpp" />
+    <ClCompile Include="..\src\core\transfer_pace.cpp" />
+    <ClCompile Include="..\src\core\translation.cpp" />
+    <ClCompile Include="..\src\core\remote_key.cpp" />
+    <ClCompile Include="..\src\core\udf_files.cpp" />
+    <ClCompile Include="..\src\core\udf_volume.cpp" />
+    <ClCompile Include="..\src\core\http_messages.cpp" />
+    <ClCompile Include="..\src\core\remote_servers.cpp" />
+    <ClCompile Include="..\src\core\ftp_replies.cpp" />
+    <ClCompile Include="..\src\core\disc_settings.cpp" />
+    <ClCompile Include="..\src\core\disc_volume.cpp" />
+    <ClCompile Include="..\src\core\saver_settings.cpp" />
+    <ClCompile Include="..\src\core\front_light.cpp" />
+    <ClCompile Include="..\src\core\name_choice.cpp" />
+    <ClCompile Include="..\src\core\model.cpp" />
+    <ClCompile Include="..\src\archive\xip_archive.cpp" />
+    <ClCompile Include="..\src\core\packed_textures.cpp" />
+    <ClCompile Include="..\src\core\packed_bitmap.cpp" />
+    <ClCompile Include="..\src\core\boost_list.cpp" />
+    <ClCompile Include="..\src\core\ftp_discovery.cpp" />
+    <ClCompile Include="..\src\core\fatx_names.cpp" />
+    <ClCompile Include="..\src\core\idle_timer.cpp" />
+    <ClCompile Include="..\src\core\menu_jump.cpp" />
+    <ClCompile Include="..\src\core\temperature.cpp" />
+    <ClCompile Include="..\src\core\launch_data.cpp" />
+    <ClCompile Include="..\src\core\translations_french.cpp" />
+    <ClCompile Include="..\src\core\translations_german.cpp" />
+    <ClCompile Include="..\src\core\translations_spanish.cpp" />
+    <ClCompile Include="..\src\core\video_seek.cpp" />
+    <ClCompile Include="..\src\core\video_packet.cpp" />
+    <ClCompile Include="..\src\core\song.cpp" />
+    <ClCompile Include="..\src\core\sound_blip.cpp" />
+    <ClCompile Include="..\src\core\room_tally.cpp" />
+    <ClCompile Include="..\src\core\volume.cpp" />
+    <ClCompile Include="..\src\core\cd_tracks.cpp" />
+    <ClCompile Include="..\src\core\bit_writer.cpp" />
+    <ClCompile Include="..\src\core\cd_album.cpp" />
+    <ClCompile Include="..\src\core\flac_encoder.cpp" />
+    <ClCompile Include="..\src\core\flac_subframe.cpp" />
+    <ClCompile Include="..\src\core\md5.cpp" />
+    <ClCompile Include="..\src\core\play_order.cpp" />
+    <ClCompile Include="..\src\core\song_tags.cpp" />
+    <ClCompile Include="..\src\core\ogg_reader.cpp" />
+    <ClCompile Include="..\third_party\dr_libs\dr_libs.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="..\src\core\clock_fields.cpp" />
+    <ClCompile Include="..\src\core\config_text.cpp" />
+    <ClCompile Include="..\src\core\console_model.cpp" />
+    <ClCompile Include="..\src\core\dash_config.cpp" />
+    <ClCompile Include="..\src\core\default_config.cpp" />
+    <ClCompile Include="..\src\core\eeprom_image.cpp" />
+    <ClCompile Include="..\src\core\factory_settings.cpp" />
+    <ClCompile Include="..\src\core\fatx_format.cpp" />
+    <ClCompile Include="..\src\core\file_names.cpp" />
+    <ClCompile Include="..\src\core\ftp_protocol.cpp" />
+    <ClCompile Include="..\src\core\game_folders.cpp" />
+    <ClCompile Include="..\src\core\iso_volume.cpp" />
+    <ClCompile Include="..\src\core\json_document.cpp" />
+    <ClCompile Include="..\src\core\live_accounts.cpp" />
+    <ClCompile Include="..\src\core\menu_action.cpp" />
+    <ClCompile Include="..\src\core\menu_entries.cpp" />
+    <ClCompile Include="..\src\core\net_settings.cpp" />
+    <ClCompile Include="..\src\core\ntp_packet.cpp" />
+    <ClCompile Include="..\src\core\partition_table.cpp" />
+    <ClCompile Include="..\src\core\path_utils.cpp" />
+    <ClCompile Include="..\src\core\picture_size.cpp" />
+    <ClCompile Include="..\src\core\save_meta.cpp" />
+    <ClCompile Include="..\src\core\soundtrack_db.cpp" />
+    <ClCompile Include="..\src\core\text_document.cpp" />
+    <ClCompile Include="..\src\core\text_utils.cpp" />
+    <ClCompile Include="..\src\core\time_zones.cpp" />
+    <ClCompile Include="..\src\core\video_file.cpp" />
+    <ClCompile Include="..\src\core\video_standard.cpp" />
+    <ClCompile Include="..\src\core\xbe_edit.cpp" />
+    <ClCompile Include="..\src\core\xbe_header.cpp" />
+    <ClCompile Include="..\third_party\miniz\miniz.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\archive\archive.h" />
+    <ClInclude Include="..\src\archive\byte_stream.h" />
+    <ClInclude Include="..\src\archive\heap_block.h" />
+    <ClInclude Include="..\src\archive\huffman_table.h" />
+    <ClInclude Include="..\src\archive\ppmd_model.h" />
+    <ClInclude Include="..\src\archive\rar3_decoder.h" />
+    <ClInclude Include="..\src\archive\rar5_decoder.h" />
+    <ClInclude Include="..\src\archive\rar_archive.h" />
+    <ClInclude Include="..\src\archive\rar_decoder.h" />
+    <ClInclude Include="..\src\archive\rar_filters.h" />
+    <ClInclude Include="..\src\archive\rar_headers.h" />
+    <ClInclude Include="..\src\archive\rar_input.h" />
+    <ClInclude Include="..\src\archive\rar_parts.h" />
+    <ClInclude Include="..\src\archive\rar_window.h" />
+    <ClInclude Include="..\src\archive\zip_archive.h" />
+    <ClInclude Include="..\src\archive\zip_writer.h" />
+    <ClInclude Include="..\src\core\cd_tracks.h" />
+    <ClInclude Include="..\src\core\clock_fields.h" />
+    <ClInclude Include="..\src\core\dash_config.h" />
+    <ClInclude Include="..\src\core\default_config.h" />
+    <ClInclude Include="..\src\core\factory_settings.h" />
+    <ClInclude Include="..\src\core\fatx_format.h" />
+    <ClInclude Include="..\src\core\file_names.h" />
+    <ClInclude Include="..\src\core\ftp_protocol.h" />
+    <ClInclude Include="..\src\core\game_folders.h" />
+    <ClInclude Include="..\src\core\iso_volume.h" />
+    <ClInclude Include="..\src\core\disc_volume.h" />
+    <ClInclude Include="..\src\core\little_endian.h" />
+    <ClInclude Include="..\src\core\udf_files.h" />
+    <ClInclude Include="..\src\core\udf_volume.h" />
+    <ClInclude Include="..\src\core\json_document.h" />
+    <ClInclude Include="..\src\core\live_accounts.h" />
+    <ClInclude Include="..\src\core\menu_action.h" />
+    <ClInclude Include="..\src\core\bit_writer.h" />
+    <ClInclude Include="..\src\core\cd_album.h" />
+    <ClInclude Include="..\src\core\flac_encoder.h" />
+    <ClInclude Include="..\src\core\flac_subframe.h" />
+    <ClInclude Include="..\src\core\md5.h" />
+    <ClInclude Include="..\src\core\play_order.h" />
+    <ClInclude Include="..\src\core\song_tags.h" />
+    <ClInclude Include="..\src\core\ogg_reader.h" />
+    <ClInclude Include="..\src\core\net_settings.h" />
+    <ClInclude Include="..\src\core\ntp_packet.h" />
+    <ClInclude Include="..\src\core\parse_error.h" />
+    <ClInclude Include="..\src\core\path_utils.h" />
+    <ClInclude Include="..\src\core\picture_size.h" />
+    <ClInclude Include="..\src\core\save_meta.h" />
+    <ClInclude Include="..\src\core\soundtrack_db.h" />
+    <ClInclude Include="..\src\core\text_document.h" />
+    <ClInclude Include="..\src\core\text_utils.h" />
+    <ClInclude Include="..\src\core\time_zones.h" />
+    <ClInclude Include="..\src\core\translations.h" />
+    <ClInclude Include="..\src\core\video_standard.h" />
+    <ClInclude Include="..\src\core\xbe_edit.h" />
+    <ClInclude Include="..\src\core\xbe_header.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- Google Test from NuGet (packages.config, restored into tests\packages):
+       include path, gtest.lib and gtest_main.lib (which has main). The paths
+       are written out in full: Visual Studio's NuGet support reads them as
+       they are and won't load the project if they go through a property. -->
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.1.8.1.7\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets" Condition="Exists('packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.1.8.1.7\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.1.8.1.7\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets')" Text="Google Test is missing: restore the NuGet packages (Visual Studio does it on build, or run tests\run_tests.bat)." />
+  </Target>
+</Project>

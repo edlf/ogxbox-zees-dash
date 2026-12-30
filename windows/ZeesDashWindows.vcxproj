@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dashboard as a Windows program, for testing. New files in src and windows are found by themselves. -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{8E0B6E52-3C0B-4C5D-9A53-5B1C2D0F7A31}</ProjectGuid>
+    <RootNamespace>ZeesDashWindows</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <Root>$(MSBuildThisFileDirectory)..\</Root>
+    <OutDir>$(Root)build\Windows\</OutDir>
+    <IntDir>$(Root)build\Windows\obj\$(Configuration)\</IntDir>
+    <TargetName>ZeesDash</TargetName>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <TargetName>ZeesDashDebug</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/source-charset:utf-8 /execution-charset:windows-1252 %(AdditionalOptions)</AdditionalOptions>
+      <!-- windows\include has the XDK's headers -->
+      <AdditionalIncludeDirectories>$(Root)windows\include;$(Root)windows;$(Root)src\app;$(Root)src\archive;$(Root)src\core;$(Root)src\net;$(Root)src\screens;$(Root)src\system;$(Root)src\ui;$(Root)third_party\fatfs;$(Root)third_party\miniz;$(Root)third_party\dr_libs;$(Root)third_party\stb;$(Root)third_party\opus\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;_WINDOWS;_CRT_RAND_S;_HAS_AUTO_PTR_ETC=1;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;MINIZ_NO_STDIO;MINIZ_NO_TIME;MINIZ_NO_ARCHIVE_WRITING_APIS;MINIZ_NO_ZLIB_COMPATIBLE_NAMES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d9.lib;xaudio2.lib;xinput.lib;ws2_32.lib;windowscodecs.lib;shlwapi.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;DASH_TEST_HOOKS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="*.cpp" />
+    <!-- Those left out have something else here instead -->
+    <ClCompile Include="..\src\*\*.cpp" Exclude="..\src\app\main.cpp;..\src\system\chip_port.cpp;..\src\system\usb_stick.cpp;..\src\ui\rxdk_compat.cpp;..\src\ui\video.cpp;..\src\ui\video_reader.cpp" />
+    <ClCompile Include="..\third_party\fatfs\ff.c;..\third_party\fatfs\ffunicode.c;..\third_party\miniz\miniz.c;..\third_party\dr_libs\dr_libs.c;..\third_party\stb\stb_vorbis_build.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="..\third_party\opus\*\*.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(Root)third_party\opus;$(Root)third_party\opus\include;$(Root)third_party\opus\celt;$(Root)third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="*.h;include\*.h;..\src\*\*.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- The drives are folders next to the program -->
+  <Target Name="CopyLicences" AfterTargets="Build">
+    <Copy SourceFiles="$(Root)LICENSE;$(Root)fonts\LICENSE.txt;$(Root)third_party\miniz\LICENSE.txt;$(Root)third_party\opus\COPYING"
+          DestinationFiles="$(OutDir)Drives\E\Apps\ZeesDash\Licences\ZeesDash.txt;$(OutDir)Drives\E\Apps\ZeesDash\Licences\DejaVu.txt;$(OutDir)Drives\E\Apps\ZeesDash\Licences\miniz.txt;$(OutDir)Drives\E\Apps\ZeesDash\Licences\Opus.txt"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

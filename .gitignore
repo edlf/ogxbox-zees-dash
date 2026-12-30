@@ -1,0 +1,12 @@
+# Builds (xbe, ISO, objects)
+/build/
+tests/build/
+tests/packages/
+
+.vs/
+*.user
+*.suo
+
+# Emulator tests: where things are on this PC
+tests/emulator/settings.json
+__pycache__/

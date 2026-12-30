@@ -1,0 +1,1323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{4D1C6C0E-7A35-4C0B-9E5E-2F6B8D90A7C1}</ProjectGuid>
+    <RootNamespace>ZeesDash</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>ZeesDash</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '16.0'">v142</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '17.0'">v143</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '18.0'">v145</PlatformToolset>
+    <PlatformToolset Condition="'$(PlatformToolset)' == ''">v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <!-- XDK headers and libraries only, none of the Windows SDK ones. The XDK
+       include folder comes first so the C runtime headers (stdio.h, ...) are
+       the XDK's, matching its libcmt.lib, not the Windows UCRT's. -->
+  <PropertyGroup>
+    <IncludePath>$(RXDK_LIBS)include;$(VC_IncludePath)</IncludePath>
+    <ExternalIncludePath>$(RXDK_LIBS)include</ExternalIncludePath>
+    <LibraryWPath />
+    <SourcePath />
+    <ExcludePath>$(CommonExcludePath);$(VC_ExecutablePath_x86);$(RXDK_LIBS)lib</ExcludePath>
+    <ReferencePath>$(RXDK_LIBS)lib</ReferencePath>
+    <LibraryPath>$(RXDK_LIBS)lib</LibraryPath>
+    <OutDir>$(ProjectDir)build\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)build\$(Configuration)\obj\</IntDir>
+    <TargetName>ZeesDash</TargetName>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>false</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <!-- The XDK's 2003 runtime can't run code that needs these newer
+           runtime helpers: C++ exception tables (__CxxFrameHandler3, the
+           code has no try/catch), thread safe statics (_Init_thread_*) and
+           sized delete. _ftol2_sse is in src\ui\rxdk_compat.cpp. -->
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <AdditionalOptions>/source-charset:utf-8 /execution-charset:windows-1252 /arch:SSE /Zc:threadSafeInit- /Zc:sizedDealloc- %(AdditionalOptions)</AdditionalOptions>
+      <SupportJustMyCode>false</SupportJustMyCode>
+      <ControlFlowGuard>false</ControlFlowGuard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>src\app;src\archive;src\core;src\net;src\screens;src\system;src\ui;third_party\fatfs;third_party\miniz;third_party\dr_libs;third_party\stb;third_party\opus\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- The XDK's STL without exceptions, see xdk_stl.h -->
+      <ForcedIncludeFiles>xdk_stl.h</ForcedIncludeFiles>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions</EnableEnhancedInstructionSet>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <GenerateMapFile>true</GenerateMapFile>
+      <FixedBaseAddress>false</FixedBaseAddress>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <AdditionalOptions>/ignore:4254 %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <!-- Xbox subsystem, then the .xbe; a default.xbe folder (with the
+         licences) to copy to the console, and an ISO of it -->
+    <PostBuildEvent>
+      <Message>Creating Xbox Image...</Message>
+      <Command>"$(RXDK_LIBS)bin\patchsubsystem.exe" -i="$(OutDir)$(TargetFileName)" -s=0x000E
+"$(RXDK_LIBS)bin\imagebld.exe" /in:"$(OutDir)$(TargetFileName)" /out:"$(OutDir)$(TargetName).xbe" /nologo /stack:65536 /testname:"Zee's Dash" /testid:0x58424448 /dontmountud /dontmodifyhd $(ImageBldOptions) /nolibwarn
+if not exist "$(OutDir)Build\$(ProjectName)" mkdir "$(OutDir)Build\$(ProjectName)"
+copy /Y "$(OutDir)$(TargetName).xbe" "$(OutDir)Build\$(ProjectName)\default.xbe"
+if not exist "$(OutDir)Build\$(ProjectName)\Licences" mkdir "$(OutDir)Build\$(ProjectName)\Licences"
+copy /Y "$(ProjectDir)LICENSE" "$(OutDir)Build\$(ProjectName)\Licences\ZeesDash.txt"
+copy /Y "$(ProjectDir)fonts\LICENSE.txt" "$(OutDir)Build\$(ProjectName)\Licences\DejaVu.txt"
+copy /Y "$(ProjectDir)third_party\miniz\LICENSE.txt" "$(OutDir)Build\$(ProjectName)\Licences\miniz.txt"
+copy /Y "$(ProjectDir)third_party\opus\COPYING" "$(OutDir)Build\$(ProjectName)\Licences\Opus.txt"
+if not exist "$(OutDir)XISO" mkdir "$(OutDir)XISO"
+"$(RXDK_LIBS)bin\xdvdfs.exe" pack "$(OutDir)Build\$(ProjectName)" "$(OutDir)XISO\$(ProjectName).iso"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>XBOX;_XBOX;_DEBUG;_HAS_EXCEPTIONS=0;MINIZ_NO_STDIO;MINIZ_NO_TIME;MINIZ_NO_ARCHIVE_WRITING_APIS;MINIZ_NO_ZLIB_COMPATIBLE_NAMES;DEBUG_KEYBOARD;DASH_TEST_HOOKS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>xboxkrnl.lib;libcmtd.lib;libcpmtd.lib;xapilibd.lib;xkbdd.lib;xnetd.lib;dsoundd.lib;xmvd.lib;d3d8d.lib;d3dx8d.lib;xgraphicsd.lib</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>XBOX;_XBOX;NDEBUG;_HAS_EXCEPTIONS=0;MINIZ_NO_STDIO;MINIZ_NO_TIME;MINIZ_NO_ARCHIVE_WRITING_APIS;MINIZ_NO_ZLIB_COMPATIBLE_NAMES;DEBUG_KEYBOARD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>xboxkrnl.lib;libcmt.lib;libcpmt.lib;xapilib.lib;xkbd.lib;xnet.lib;dsound.lib;xmv.lib;d3d8.lib;d3dx8.lib;xgraphics.lib</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Debug images carry the symbol path for the kernel debugger -->
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <ImageBldOptions>/debug</ImageBldOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="src\app\action_result.cpp" />
+    <ClCompile Include="src\app\action_runner.cpp" />
+    <ClCompile Include="src\app\app.cpp" />
+    <ClCompile Include="src\app\file_commands.cpp" />
+    <ClCompile Include="src\app\game_media.cpp" />
+    <ClCompile Include="src\app\hard_disk_setup.cpp" />
+    <ClCompile Include="src\app\launcher.cpp" />
+    <ClCompile Include="src\app\main.cpp" />
+    <ClCompile Include="src\app\menu_editor.cpp" />
+    <ClCompile Include="src\app\network_services.cpp" />
+    <ClCompile Include="src\app\recent_games.cpp" />
+    <ClCompile Include="src\app\startup_shortcut.cpp" />
+    <ClCompile Include="src\archive\archive.cpp" />
+    <ClCompile Include="src\archive\huffman_table.cpp" />
+    <ClCompile Include="src\archive\ppmd_model.cpp" />
+    <ClCompile Include="src\archive\rar3_decoder.cpp" />
+    <ClCompile Include="src\archive\rar5_decoder.cpp" />
+    <ClCompile Include="src\archive\rar_archive.cpp" />
+    <ClCompile Include="src\archive\rar_decoder.cpp" />
+    <ClCompile Include="src\archive\rar_filters.cpp" />
+    <ClCompile Include="src\archive\rar_headers.cpp" />
+    <ClCompile Include="src\archive\rar_input.cpp" />
+    <ClCompile Include="src\archive\rar_parts.cpp" />
+    <ClCompile Include="src\archive\rar_window.cpp" />
+    <ClCompile Include="src\archive\xip_archive.cpp" />
+    <ClCompile Include="src\archive\zip_archive.cpp" />
+    <ClCompile Include="src\archive\zip_writer.cpp" />
+    <ClCompile Include="src\core\ata_data.cpp" />
+    <ClCompile Include="src\core\bit_writer.cpp" />
+    <ClCompile Include="src\core\boost_list.cpp" />
+    <ClCompile Include="src\core\cd_album.cpp" />
+    <ClCompile Include="src\core\cd_tracks.cpp" />
+    <ClCompile Include="src\core\clock_fields.cpp" />
+    <ClCompile Include="src\core\config_text.cpp" />
+    <ClCompile Include="src\core\console_model.cpp" />
+    <ClCompile Include="src\core\dash_config.cpp" />
+    <ClCompile Include="src\core\default_config.cpp" />
+    <ClCompile Include="src\core\disc_settings.cpp" />
+    <ClCompile Include="src\core\disc_volume.cpp" />
+    <ClCompile Include="src\core\eeprom_image.cpp" />
+    <ClCompile Include="src\core\factory_settings.cpp" />
+    <ClCompile Include="src\core\fatx_format.cpp" />
+    <ClCompile Include="src\core\fatx_names.cpp" />
+    <ClCompile Include="src\core\file_names.cpp" />
+    <ClCompile Include="src\core\flac_encoder.cpp" />
+    <ClCompile Include="src\core\flac_subframe.cpp" />
+    <ClCompile Include="src\core\front_light.cpp" />
+    <ClCompile Include="src\core\ftp_discovery.cpp" />
+    <ClCompile Include="src\core\ftp_protocol.cpp" />
+    <ClCompile Include="src\core\ftp_replies.cpp" />
+    <ClCompile Include="src\core\game_folders.cpp" />
+    <ClCompile Include="src\core\http_messages.cpp" />
+    <ClCompile Include="src\core\idle_timer.cpp" />
+    <ClCompile Include="src\core\iso_volume.cpp" />
+    <ClCompile Include="src\core\json_document.cpp" />
+    <ClCompile Include="src\core\launch_data.cpp" />
+    <ClCompile Include="src\core\live_accounts.cpp" />
+    <ClCompile Include="src\core\md5.cpp" />
+    <ClCompile Include="src\core\menu_action.cpp" />
+    <ClCompile Include="src\core\menu_entries.cpp" />
+    <ClCompile Include="src\core\menu_jump.cpp" />
+    <ClCompile Include="src\core\model.cpp" />
+    <ClCompile Include="src\core\name_choice.cpp" />
+    <ClCompile Include="src\core\net_settings.cpp" />
+    <ClCompile Include="src\core\ntp_packet.cpp" />
+    <ClCompile Include="src\core\ogg_reader.cpp" />
+    <ClCompile Include="src\core\packed_bitmap.cpp" />
+    <ClCompile Include="src\core\packed_textures.cpp" />
+    <ClCompile Include="src\core\partition_table.cpp" />
+    <ClCompile Include="src\core\path_utils.cpp" />
+    <ClCompile Include="src\core\picture_size.cpp" />
+    <ClCompile Include="src\core\play_order.cpp" />
+    <ClCompile Include="src\core\remote_key.cpp" />
+    <ClCompile Include="src\core\remote_servers.cpp" />
+    <ClCompile Include="src\core\room_tally.cpp" />
+    <ClCompile Include="src\core\save_meta.cpp" />
+    <ClCompile Include="src\core\saver_settings.cpp" />
+    <ClCompile Include="src\core\screen_map.cpp" />
+    <ClCompile Include="src\core\skipped_items.cpp" />
+    <ClCompile Include="src\core\song.cpp" />
+    <ClCompile Include="src\core\song_tags.cpp" />
+    <ClCompile Include="src\core\sound_blip.cpp" />
+    <ClCompile Include="src\core\soundtrack_db.cpp" />
+    <ClCompile Include="src\core\temperature.cpp" />
+    <ClCompile Include="src\core\text_document.cpp" />
+    <ClCompile Include="src\core\text_utils.cpp" />
+    <ClCompile Include="src\core\time_zones.cpp" />
+    <ClCompile Include="src\core\transfer_pace.cpp" />
+    <ClCompile Include="src\core\translation.cpp" />
+    <ClCompile Include="src\core\translations_french.cpp" />
+    <ClCompile Include="src\core\translations_german.cpp" />
+    <ClCompile Include="src\core\translations_spanish.cpp" />
+    <ClCompile Include="src\core\udf_files.cpp" />
+    <ClCompile Include="src\core\udf_volume.cpp" />
+    <ClCompile Include="src\core\video_file.cpp" />
+    <ClCompile Include="src\core\video_packet.cpp" />
+    <ClCompile Include="src\core\video_seek.cpp" />
+    <ClCompile Include="src\core\video_standard.cpp" />
+    <ClCompile Include="src\core\volume.cpp" />
+    <ClCompile Include="src\core\xbe_edit.cpp" />
+    <ClCompile Include="src\core\xbe_header.cpp" />
+    <ClCompile Include="src\net\connection.cpp" />
+    <ClCompile Include="src\net\console_network.cpp" />
+    <ClCompile Include="src\net\discovery_responder.cpp" />
+    <ClCompile Include="src\net\ftp_boost.cpp" />
+    <ClCompile Include="src\net\ftp_boost_upload.cpp" />
+    <ClCompile Include="src\net\ftp_client.cpp" />
+    <ClCompile Include="src\net\ftp_data_port.cpp" />
+    <ClCompile Include="src\net\ftp_game_list.cpp" />
+    <ClCompile Include="src\net\ftp_log.cpp" />
+    <ClCompile Include="src\net\ftp_server.cpp" />
+    <ClCompile Include="src\net\ftp_session.cpp" />
+    <ClCompile Include="src\net\ftp_site.cpp" />
+    <ClCompile Include="src\net\ftp_tasks.cpp" />
+    <ClCompile Include="src\net\ftp_transfer.cpp" />
+    <ClCompile Include="src\net\http_client.cpp" />
+    <ClCompile Include="src\net\http_tasks.cpp" />
+    <ClCompile Include="src\net\network.cpp" />
+    <ClCompile Include="src\net\ntp_client.cpp" />
+    <ClCompile Include="src\net\remote_requests.cpp" />
+    <ClCompile Include="src\net\server_finder.cpp" />
+    <ClCompile Include="src\net\sockets.cpp" />
+    <ClCompile Include="src\screens\address_menu.cpp" />
+    <ClCompile Include="src\screens\appearance_menu.cpp" />
+    <ClCompile Include="src\screens\audio_cd_screen.cpp" />
+    <ClCompile Include="src\screens\backup_menu.cpp" />
+    <ClCompile Include="src\screens\clock_editor.cpp" />
+    <ClCompile Include="src\screens\clock_menu.cpp" />
+    <ClCompile Include="src\screens\console_labels.cpp" />
+    <ClCompile Include="src\screens\console_menu.cpp" />
+    <ClCompile Include="src\screens\discs_menu.cpp" />
+    <ClCompile Include="src\screens\disk_key_warning.cpp" />
+    <ClCompile Include="src\screens\drive_formatter.cpp" />
+    <ClCompile Include="src\screens\eeprom_menu.cpp" />
+    <ClCompile Include="src\screens\entry_editor.cpp" />
+    <ClCompile Include="src\screens\entry_pane.cpp" />
+    <ClCompile Include="src\screens\entry_preview.cpp" />
+    <ClCompile Include="src\screens\file_actions.cpp" />
+    <ClCompile Include="src\screens\file_manager_screen.cpp" />
+    <ClCompile Include="src\screens\file_pane.cpp" />
+    <ClCompile Include="src\screens\file_picker.cpp" />
+    <ClCompile Include="src\screens\file_task_runner.cpp" />
+    <ClCompile Include="src\screens\ftp_browser.cpp" />
+    <ClCompile Include="src\screens\ftp_log_screen.cpp" />
+    <ClCompile Include="src\screens\ftp_menu.cpp" />
+    <ClCompile Include="src\screens\games_menu.cpp" />
+    <ClCompile Include="src\screens\home_screen.cpp" />
+    <ClCompile Include="src\screens\identity_menu.cpp" />
+    <ClCompile Include="src\screens\info_pages.cpp" />
+    <ClCompile Include="src\screens\ip_address.cpp" />
+    <ClCompile Include="src\screens\key_grid.cpp" />
+    <ClCompile Include="src\screens\keyboard.cpp" />
+    <ClCompile Include="src\screens\language_menu.cpp" />
+    <ClCompile Include="src\screens\light_menu.cpp" />
+    <ClCompile Include="src\screens\list_panels.cpp" />
+    <ClCompile Include="src\screens\live_accounts_screen.cpp" />
+    <ClCompile Include="src\screens\model_viewer.cpp" />
+    <ClCompile Include="src\screens\music_screen.cpp" />
+    <ClCompile Include="src\screens\network_menu.cpp" />
+    <ClCompile Include="src\screens\pane_view.cpp" />
+    <ClCompile Include="src\screens\parental_menu.cpp" />
+    <ClCompile Include="src\screens\partitions_screen.cpp" />
+    <ClCompile Include="src\screens\picture_fit.cpp" />
+    <ClCompile Include="src\screens\picture_menu.cpp" />
+    <ClCompile Include="src\screens\picture_viewer.cpp" />
+    <ClCompile Include="src\screens\region_menu.cpp" />
+    <ClCompile Include="src\screens\remote_pane.cpp" />
+    <ClCompile Include="src\screens\saver_menu.cpp" />
+    <ClCompile Include="src\screens\saver_scenes.cpp" />
+    <ClCompile Include="src\screens\saves_screen.cpp" />
+    <ClCompile Include="src\screens\screen_frame.cpp" />
+    <ClCompile Include="src\screens\screen_position_editor.cpp" />
+    <ClCompile Include="src\screens\screen_saver.cpp" />
+    <ClCompile Include="src\screens\server_editor.cpp" />
+    <ClCompile Include="src\screens\servers_screen.cpp" />
+    <ClCompile Include="src\screens\setting_dialogs.cpp" />
+    <ClCompile Include="src\screens\setting_labels.cpp" />
+    <ClCompile Include="src\screens\settings_menu.cpp" />
+    <ClCompile Include="src\screens\shortcuts_menu.cpp" />
+    <ClCompile Include="src\screens\sound_menu.cpp" />
+    <ClCompile Include="src\screens\soundtrack_copier.cpp" />
+    <ClCompile Include="src\screens\soundtracks_screen.cpp" />
+    <ClCompile Include="src\screens\speaker_menu.cpp" />
+    <ClCompile Include="src\screens\system_info_screen.cpp" />
+    <ClCompile Include="src\screens\text_editor.cpp" />
+    <ClCompile Include="src\screens\theme_menu.cpp" />
+    <ClCompile Include="src\screens\transfer_queue.cpp" />
+    <ClCompile Include="src\screens\tv_menu.cpp" />
+    <ClCompile Include="src\screens\unit_locations.cpp" />
+    <ClCompile Include="src\screens\video_frame.cpp" />
+    <ClCompile Include="src\screens\video_player.cpp" />
+    <ClCompile Include="src\screens\web_address.cpp" />
+    <ClCompile Include="src\system\account_store.cpp" />
+    <ClCompile Include="src\system\archive_file.cpp" />
+    <ClCompile Include="src\system\archive_jobs.cpp" />
+    <ClCompile Include="src\system\cd_copy_job.cpp" />
+    <ClCompile Include="src\system\chip_port.cpp" />
+    <ClCompile Include="src\system\config_store.cpp" />
+    <ClCompile Include="src\system\console_audio.cpp" />
+    <ClCompile Include="src\system\console_clock.cpp" />
+    <ClCompile Include="src\system\console_identity.cpp" />
+    <ClCompile Include="src\system\console_name.cpp" />
+    <ClCompile Include="src\system\console_video.cpp" />
+    <ClCompile Include="src\system\data_disc.cpp" />
+    <ClCompile Include="src\system\disc_drive.cpp" />
+    <ClCompile Include="src\system\disk_layout.cpp" />
+    <ClCompile Include="src\system\drive_starter.cpp" />
+    <ClCompile Include="src\system\drives.cpp" />
+    <ClCompile Include="src\system\eeprom_chip.cpp" />
+    <ClCompile Include="src\system\eeprom_store.cpp" />
+    <ClCompile Include="src\system\external_drives.cpp" />
+    <ClCompile Include="src\system\factory_video.cpp" />
+    <ClCompile Include="src\system\file_jobs.cpp" />
+    <ClCompile Include="src\system\file_order.cpp" />
+    <ClCompile Include="src\system\file_search.cpp" />
+    <ClCompile Include="src\system\file_stream.cpp" />
+    <ClCompile Include="src\system\file_task.cpp" />
+    <ClCompile Include="src\system\files.cpp" />
+    <ClCompile Include="src\system\format_job.cpp" />
+    <ClCompile Include="src\system\game_library.cpp" />
+    <ClCompile Include="src\system\ide_device.cpp" />
+    <ClCompile Include="src\system\languages.cpp" />
+    <ClCompile Include="src\system\modchip.cpp" />
+    <ClCompile Include="src\system\music_queue.cpp" />
+    <ClCompile Include="src\system\ogg_song_source.cpp" />
+    <ClCompile Include="src\system\progress_task.cpp" />
+    <ClCompile Include="src\system\raw_device.cpp" />
+    <ClCompile Include="src\system\save_copy.cpp" />
+    <ClCompile Include="src\system\save_library.cpp" />
+    <ClCompile Include="src\system\size_task.cpp" />
+    <ClCompile Include="src\system\skipping_task.cpp" />
+    <ClCompile Include="src\system\smc.cpp" />
+    <ClCompile Include="src\system\song_files.cpp" />
+    <ClCompile Include="src\system\song_player.cpp" />
+    <ClCompile Include="src\system\sound_source.cpp" />
+    <ClCompile Include="src\system\soundtrack_files.cpp" />
+    <ClCompile Include="src\system\startup_music.cpp" />
+    <ClCompile Include="src\system\stored_settings.cpp" />
+    <ClCompile Include="src\system\usb_drives.cpp" />
+    <ClCompile Include="src\system\usb_stick.cpp" />
+    <ClCompile Include="src\system\xbe_editing.cpp" />
+    <ClCompile Include="src\system\xbe_file.cpp" />
+    <ClCompile Include="src\ui\background.cpp" />
+    <ClCompile Include="src\ui\dialog_presenter.cpp" />
+    <ClCompile Include="src\ui\dvd_remote.cpp" />
+    <ClCompile Include="src\ui\gamepad_input.cpp" />
+    <ClCompile Include="src\ui\image.cpp" />
+    <ClCompile Include="src\ui\layout.cpp" />
+    <ClCompile Include="src\ui\line_view.cpp" />
+    <ClCompile Include="src\ui\list_view.cpp" />
+    <ClCompile Include="src\ui\menu_runner.cpp" />
+    <ClCompile Include="src\ui\menu_sounds.cpp" />
+    <ClCompile Include="src\ui\model_picture.cpp" />
+    <ClCompile Include="src\ui\picture_reader.cpp" />
+    <!-- Library helpers can't be built with whole program optimization -->
+    <ClCompile Include="src\ui\rxdk_compat.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+    </ClCompile>
+    <ClCompile Include="src\ui\selection_slide.cpp" />
+    <ClCompile Include="src\ui\text_fit.cpp" />
+    <ClCompile Include="src\ui\themes.cpp" />
+    <ClCompile Include="src\ui\ui.cpp" />
+    <ClCompile Include="src\ui\usb_keyboard.cpp" />
+    <ClCompile Include="src\ui\video.cpp" />
+    <ClCompile Include="src\ui\video_reader.cpp" />
+    <!-- Someone else's C: its warnings are left alone, and it knows nothing of the STL -->
+    <ClCompile Include="third_party\fatfs\ff.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="third_party\fatfs\ffunicode.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="third_party\miniz\miniz.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="third_party\dr_libs\dr_libs.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <!-- The two would be too slow without optimization, so Debug has it too -->
+    <ClCompile Include="third_party\stb\stb_vorbis_build.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <!-- libopus, only what decodes. Its file names are common ones, so its objects are apart -->
+    <ClCompile Include="third_party\opus\celt\bands.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\celt.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\celt_decoder.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\celt_lpc.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\cwrs.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\entcode.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\entdec.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\entenc.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\kiss_fft.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\laplace.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\mathops.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\mdct.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\modes.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\pitch.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\quant_bands.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\rate.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\celt\vq.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\CNG.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\LPC_analysis_filter.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\LPC_fit.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\LPC_inv_pred_gain.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\NLSF2A.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\NLSF_decode.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\NLSF_stabilize.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\NLSF_unpack.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\PLC.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\bwexpander.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\bwexpander_32.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\code_signs.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\dec_API.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_core.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_frame.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_indices.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_parameters.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_pitch.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decode_pulses.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\decoder_set_fs.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\gain_quant.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\init_decoder.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\interpolate.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\lin2log.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\log2lin.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\pitch_est_tables.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_down2.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_down2_3.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_private_AR2.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_private_IIR_FIR.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_private_down_FIR.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_private_up2_HQ.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\resampler_rom.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\shell_coder.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\sort.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\stereo_MS_to_LR.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\stereo_decode_pred.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\sum_sqr_shift.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\table_LSF_cos.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_LTP.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_NLSF_CB_NB_MB.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_NLSF_CB_WB.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_gain.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_other.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_pitch_lag.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\silk\tables_pulses_per_block.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\src\extensions.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\src\opus.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+    <ClCompile Include="third_party\opus\src\opus_decoder.c">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <ForcedIncludeFiles />
+      <PreprocessorDefinitions>HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>third_party\opus;third_party\opus\include;third_party\opus\celt;third_party\opus\silk</AdditionalIncludeDirectories>
+      <ObjectFileName>$(IntDir)opus\</ObjectFileName>
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\app\action_result.h" />
+    <ClInclude Include="src\app\action_runner.h" />
+    <ClInclude Include="src\app\app.h" />
+    <ClInclude Include="src\app\file_commands.h" />
+    <ClInclude Include="src\app\game_media.h" />
+    <ClInclude Include="src\app\hard_disk_setup.h" />
+    <ClInclude Include="src\app\launcher.h" />
+    <ClInclude Include="src\app\menu_editor.h" />
+    <ClInclude Include="src\app\network_services.h" />
+    <ClInclude Include="src\app\recent_games.h" />
+    <ClInclude Include="src\app\startup_shortcut.h" />
+    <ClInclude Include="src\app\version.h" />
+    <ClInclude Include="src\archive\archive.h" />
+    <ClInclude Include="src\archive\byte_stream.h" />
+    <ClInclude Include="src\archive\heap_block.h" />
+    <ClInclude Include="src\archive\huffman_table.h" />
+    <ClInclude Include="src\archive\ppmd_model.h" />
+    <ClInclude Include="src\archive\rar3_decoder.h" />
+    <ClInclude Include="src\archive\rar5_decoder.h" />
+    <ClInclude Include="src\archive\rar_archive.h" />
+    <ClInclude Include="src\archive\rar_decoder.h" />
+    <ClInclude Include="src\archive\rar_filters.h" />
+    <ClInclude Include="src\archive\rar_headers.h" />
+    <ClInclude Include="src\archive\rar_input.h" />
+    <ClInclude Include="src\archive\rar_parts.h" />
+    <ClInclude Include="src\archive\rar_window.h" />
+    <ClInclude Include="src\archive\xip_archive.h" />
+    <ClInclude Include="src\archive\zip_archive.h" />
+    <ClInclude Include="src\archive\zip_writer.h" />
+    <ClInclude Include="src\core\ata_data.h" />
+    <ClInclude Include="src\core\bit_writer.h" />
+    <ClInclude Include="src\core\boost_list.h" />
+    <ClInclude Include="src\core\cd_album.h" />
+    <ClInclude Include="src\core\cd_tracks.h" />
+    <ClInclude Include="src\core\clock_fields.h" />
+    <ClInclude Include="src\core\config_text.h" />
+    <ClInclude Include="src\core\console_model.h" />
+    <ClInclude Include="src\core\dash_config.h" />
+    <ClInclude Include="src\core\default_config.h" />
+    <ClInclude Include="src\core\disc_settings.h" />
+    <ClInclude Include="src\core\disc_volume.h" />
+    <ClInclude Include="src\core\drive_room.h" />
+    <ClInclude Include="src\core\eeprom_image.h" />
+    <ClInclude Include="src\core\factory_settings.h" />
+    <ClInclude Include="src\core\fatx_format.h" />
+    <ClInclude Include="src\core\fatx_names.h" />
+    <ClInclude Include="src\core\file_names.h" />
+    <ClInclude Include="src\core\flac_encoder.h" />
+    <ClInclude Include="src\core\flac_subframe.h" />
+    <ClInclude Include="src\core\front_light.h" />
+    <ClInclude Include="src\core\ftp_discovery.h" />
+    <ClInclude Include="src\core\ftp_protocol.h" />
+    <ClInclude Include="src\core\ftp_replies.h" />
+    <ClInclude Include="src\core\game_folders.h" />
+    <ClInclude Include="src\core\http_messages.h" />
+    <ClInclude Include="src\core\idle_timer.h" />
+    <ClInclude Include="src\core\iso_volume.h" />
+    <ClInclude Include="src\core\json_document.h" />
+    <ClInclude Include="src\core\keyed_hash.h" />
+    <ClInclude Include="src\core\launch_data.h" />
+    <ClInclude Include="src\core\little_endian.h" />
+    <ClInclude Include="src\core\live_accounts.h" />
+    <ClInclude Include="src\core\md5.h" />
+    <ClInclude Include="src\core\menu_action.h" />
+    <ClInclude Include="src\core\menu_entries.h" />
+    <ClInclude Include="src\core\menu_jump.h" />
+    <ClInclude Include="src\core\model.h" />
+    <ClInclude Include="src\core\name_choice.h" />
+    <ClInclude Include="src\core\net_settings.h" />
+    <ClInclude Include="src\core\ntp_packet.h" />
+    <ClInclude Include="src\core\ogg_reader.h" />
+    <ClInclude Include="src\core\packed_bitmap.h" />
+    <ClInclude Include="src\core\packed_textures.h" />
+    <ClInclude Include="src\core\parse_error.h" />
+    <ClInclude Include="src\core\partition_table.h" />
+    <ClInclude Include="src\core\path_utils.h" />
+    <ClInclude Include="src\core\picture_size.h" />
+    <ClInclude Include="src\core\play_order.h" />
+    <ClInclude Include="src\core\remote_key.h" />
+    <ClInclude Include="src\core\remote_servers.h" />
+    <ClInclude Include="src\core\room_tally.h" />
+    <ClInclude Include="src\core\save_meta.h" />
+    <ClInclude Include="src\core\saver_settings.h" />
+    <ClInclude Include="src\core\screen_map.h" />
+    <ClInclude Include="src\core\skipped_items.h" />
+    <ClInclude Include="src\core\song.h" />
+    <ClInclude Include="src\core\song_tags.h" />
+    <ClInclude Include="src\core\sound_blip.h" />
+    <ClInclude Include="src\core\soundtrack_db.h" />
+    <ClInclude Include="src\core\temperature.h" />
+    <ClInclude Include="src\core\text_document.h" />
+    <ClInclude Include="src\core\text_utils.h" />
+    <ClInclude Include="src\core\time_zones.h" />
+    <ClInclude Include="src\core\transfer_pace.h" />
+    <ClInclude Include="src\core\translation.h" />
+    <ClInclude Include="src\core\translations.h" />
+    <ClInclude Include="src\core\udf_files.h" />
+    <ClInclude Include="src\core\udf_volume.h" />
+    <ClInclude Include="src\core\video_file.h" />
+    <ClInclude Include="src\core\video_packet.h" />
+    <ClInclude Include="src\core\video_seek.h" />
+    <ClInclude Include="src\core\video_standard.h" />
+    <ClInclude Include="src\core\volume.h" />
+    <ClInclude Include="src\core\xbe_edit.h" />
+    <ClInclude Include="src\core\xbe_header.h" />
+    <ClInclude Include="src\net\connection.h" />
+    <ClInclude Include="src\net\console_network.h" />
+    <ClInclude Include="src\net\discovery_responder.h" />
+    <ClInclude Include="src\net\ftp_boost.h" />
+    <ClInclude Include="src\net\ftp_boost_upload.h" />
+    <ClInclude Include="src\net\ftp_client.h" />
+    <ClInclude Include="src\net\ftp_data_port.h" />
+    <ClInclude Include="src\net\ftp_game_list.h" />
+    <ClInclude Include="src\net\ftp_log.h" />
+    <ClInclude Include="src\net\ftp_server.h" />
+    <ClInclude Include="src\net\ftp_session.h" />
+    <ClInclude Include="src\net\ftp_site.h" />
+    <ClInclude Include="src\net\ftp_tasks.h" />
+    <ClInclude Include="src\net\ftp_transfer.h" />
+    <ClInclude Include="src\net\http_client.h" />
+    <ClInclude Include="src\net\http_tasks.h" />
+    <ClInclude Include="src\net\network.h" />
+    <ClInclude Include="src\net\ntp_client.h" />
+    <ClInclude Include="src\net\queued_transfer.h" />
+    <ClInclude Include="src\net\remote_requests.h" />
+    <ClInclude Include="src\net\server_finder.h" />
+    <ClInclude Include="src\net\sockets.h" />
+    <ClInclude Include="src\net\stop_check.h" />
+    <ClInclude Include="src\screens\address_menu.h" />
+    <ClInclude Include="src\screens\appearance_menu.h" />
+    <ClInclude Include="src\screens\audio_cd_screen.h" />
+    <ClInclude Include="src\screens\backup_menu.h" />
+    <ClInclude Include="src\screens\clock_editor.h" />
+    <ClInclude Include="src\screens\clock_menu.h" />
+    <ClInclude Include="src\screens\console_labels.h" />
+    <ClInclude Include="src\screens\console_menu.h" />
+    <ClInclude Include="src\screens\current_screen.h" />
+    <ClInclude Include="src\screens\discs_menu.h" />
+    <ClInclude Include="src\screens\disk_key_warning.h" />
+    <ClInclude Include="src\screens\drive_formatter.h" />
+    <ClInclude Include="src\screens\eeprom_copy.h" />
+    <ClInclude Include="src\screens\eeprom_menu.h" />
+    <ClInclude Include="src\screens\entry_editor.h" />
+    <ClInclude Include="src\screens\entry_pane.h" />
+    <ClInclude Include="src\screens\entry_preview.h" />
+    <ClInclude Include="src\screens\file_actions.h" />
+    <ClInclude Include="src\screens\file_manager_parts.h" />
+    <ClInclude Include="src\screens\file_manager_screen.h" />
+    <ClInclude Include="src\screens\file_pane.h" />
+    <ClInclude Include="src\screens\file_picker.h" />
+    <ClInclude Include="src\screens\file_task_runner.h" />
+    <ClInclude Include="src\screens\ftp_browser.h" />
+    <ClInclude Include="src\screens\ftp_log_screen.h" />
+    <ClInclude Include="src\screens\ftp_menu.h" />
+    <ClInclude Include="src\screens\games_menu.h" />
+    <ClInclude Include="src\screens\home_screen.h" />
+    <ClInclude Include="src\screens\identity_menu.h" />
+    <ClInclude Include="src\screens\info_pages.h" />
+    <ClInclude Include="src\screens\ip_address.h" />
+    <ClInclude Include="src\screens\key_grid.h" />
+    <ClInclude Include="src\screens\keyboard.h" />
+    <ClInclude Include="src\screens\language_menu.h" />
+    <ClInclude Include="src\screens\light_menu.h" />
+    <ClInclude Include="src\screens\list_panels.h" />
+    <ClInclude Include="src\screens\live_accounts_screen.h" />
+    <ClInclude Include="src\screens\menu_parts.h" />
+    <ClInclude Include="src\screens\model_viewer.h" />
+    <ClInclude Include="src\screens\music_screen.h" />
+    <ClInclude Include="src\screens\network_menu.h" />
+    <ClInclude Include="src\screens\pane_view.h" />
+    <ClInclude Include="src\screens\parental_menu.h" />
+    <ClInclude Include="src\screens\partitions_screen.h" />
+    <ClInclude Include="src\screens\picture_fit.h" />
+    <ClInclude Include="src\screens\picture_menu.h" />
+    <ClInclude Include="src\screens\picture_viewer.h" />
+    <ClInclude Include="src\screens\region_menu.h" />
+    <ClInclude Include="src\screens\remote_pane.h" />
+    <ClInclude Include="src\screens\saver_menu.h" />
+    <ClInclude Include="src\screens\saver_scenes.h" />
+    <ClInclude Include="src\screens\saves_screen.h" />
+    <ClInclude Include="src\screens\screen.h" />
+    <ClInclude Include="src\screens\screen_frame.h" />
+    <ClInclude Include="src\screens\screen_position_editor.h" />
+    <ClInclude Include="src\screens\screen_saver.h" />
+    <ClInclude Include="src\screens\server_editor.h" />
+    <ClInclude Include="src\screens\servers_screen.h" />
+    <ClInclude Include="src\screens\setting_dialogs.h" />
+    <ClInclude Include="src\screens\setting_labels.h" />
+    <ClInclude Include="src\screens\settings_menu.h" />
+    <ClInclude Include="src\screens\shortcuts_menu.h" />
+    <ClInclude Include="src\screens\sound_menu.h" />
+    <ClInclude Include="src\screens\soundtrack_copier.h" />
+    <ClInclude Include="src\screens\soundtracks_screen.h" />
+    <ClInclude Include="src\screens\speaker_menu.h" />
+    <ClInclude Include="src\screens\system_info_screen.h" />
+    <ClInclude Include="src\screens\text_editor.h" />
+    <ClInclude Include="src\screens\theme_menu.h" />
+    <ClInclude Include="src\screens\transfer_queue.h" />
+    <ClInclude Include="src\screens\tv_menu.h" />
+    <ClInclude Include="src\screens\unit_locations.h" />
+    <ClInclude Include="src\screens\video_frame.h" />
+    <ClInclude Include="src\screens\video_player.h" />
+    <ClInclude Include="src\screens\web_address.h" />
+    <ClInclude Include="src\system\account_store.h" />
+    <ClInclude Include="src\system\archive_file.h" />
+    <ClInclude Include="src\system\archive_jobs.h" />
+    <ClInclude Include="src\system\cd_copy_job.h" />
+    <ClInclude Include="src\system\chip_port.h" />
+    <ClInclude Include="src\system\config_store.h" />
+    <ClInclude Include="src\system\console_audio.h" />
+    <ClInclude Include="src\system\console_clock.h" />
+    <ClInclude Include="src\system\console_identity.h" />
+    <ClInclude Include="src\system\console_name.h" />
+    <ClInclude Include="src\system\console_video.h" />
+    <ClInclude Include="src\system\data_disc.h" />
+    <ClInclude Include="src\system\disc_drive.h" />
+    <ClInclude Include="src\system\disk_layout.h" />
+    <ClInclude Include="src\system\drive_starter.h" />
+    <ClInclude Include="src\system\drives.h" />
+    <ClInclude Include="src\system\eeprom_chip.h" />
+    <ClInclude Include="src\system\eeprom_store.h" />
+    <ClInclude Include="src\system\external_drives.h" />
+    <ClInclude Include="src\system\factory_video.h" />
+    <ClInclude Include="src\system\file_jobs.h" />
+    <ClInclude Include="src\system\file_order.h" />
+    <ClInclude Include="src\system\file_search.h" />
+    <ClInclude Include="src\system\file_sink.h" />
+    <ClInclude Include="src\system\file_song_source.h" />
+    <ClInclude Include="src\system\file_stream.h" />
+    <ClInclude Include="src\system\file_task.h" />
+    <ClInclude Include="src\system\files.h" />
+    <ClInclude Include="src\system\format_job.h" />
+    <ClInclude Include="src\system\game_library.h" />
+    <ClInclude Include="src\system\ide_device.h" />
+    <ClInclude Include="src\system\kernel.h" />
+    <ClInclude Include="src\system\languages.h" />
+    <ClInclude Include="src\system\modchip.h" />
+    <ClInclude Include="src\system\music_queue.h" />
+    <ClInclude Include="src\system\ogg_song_source.h" />
+    <ClInclude Include="src\system\progress_task.h" />
+    <ClInclude Include="src\system\raw_device.h" />
+    <ClInclude Include="src\system\save_copy.h" />
+    <ClInclude Include="src\system\save_library.h" />
+    <ClInclude Include="src\system\size_task.h" />
+    <ClInclude Include="src\system\skipping_task.h" />
+    <ClInclude Include="src\system\smc.h" />
+    <ClInclude Include="src\system\song_files.h" />
+    <ClInclude Include="src\system\song_player.h" />
+    <ClInclude Include="src\system\sound_source.h" />
+    <ClInclude Include="src\system\soundtrack_files.h" />
+    <ClInclude Include="src\system\startup_music.h" />
+    <ClInclude Include="src\system\stored_settings.h" />
+    <ClInclude Include="src\system\usb_drives.h" />
+    <ClInclude Include="src\system\usb_stick.h" />
+    <ClInclude Include="src\system\xbe_editing.h" />
+    <ClInclude Include="src\system\xbe_file.h" />
+    <ClInclude Include="src\ui\array_length.h" />
+    <ClInclude Include="src\ui\background.h" />
+    <ClInclude Include="src\ui\d3dcolor.h" />
+    <ClInclude Include="src\ui\dialog_presenter.h" />
+    <ClInclude Include="src\ui\dvd_remote.h" />
+    <ClInclude Include="src\ui\font_table.h" />
+    <ClInclude Include="src\ui\font_table_720.h" />
+    <ClInclude Include="src\ui\font_text.h" />
+    <ClInclude Include="src\ui\font_text_720.h" />
+    <ClInclude Include="src\ui\font_text_720_large.h" />
+    <ClInclude Include="src\ui\font_text_large.h" />
+    <ClInclude Include="src\ui\font_title.h" />
+    <ClInclude Include="src\ui\font_title_720.h" />
+    <ClInclude Include="src\ui\frame_clock.h" />
+    <ClInclude Include="src\ui\gamepad_input.h" />
+    <ClInclude Include="src\ui\image.h" />
+    <ClInclude Include="src\ui\layout.h" />
+    <ClInclude Include="src\ui\line_view.h" />
+    <ClInclude Include="src\ui\list_view.h" />
+    <ClInclude Include="src\ui\menu_runner.h" />
+    <ClInclude Include="src\ui\menu_sounds.h" />
+    <ClInclude Include="src\ui\model_picture.h" />
+    <ClInclude Include="src\ui\music_control.h" />
+    <ClInclude Include="src\ui\picture_reader.h" />
+    <ClInclude Include="src\ui\selection_slide.h" />
+    <ClInclude Include="src\ui\text_fit.h" />
+    <ClInclude Include="src\ui\theme.h" />
+    <ClInclude Include="src\ui\themes.h" />
+    <ClInclude Include="src\ui\ui.h" />
+    <ClInclude Include="src\ui\usb_keyboard.h" />
+    <ClInclude Include="src\ui\video.h" />
+    <ClInclude Include="src\ui\video_reader.h" />
+    <ClInclude Include="src\ui\xdevice_remote.h" />
+    <ClInclude Include="src\ui\xdk_stl.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CheckRxdk" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(RXDK_LIBS)' == '' Or !Exists('$(RXDK_LIBS)')" Text="The RXDK is not installed: RXDK_LIBS must point to its xbox folder (e.g. C:\Program Files (x86)\RXDK\xbox\)." />
+  </Target>
+</Project>
